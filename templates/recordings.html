@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}ZoomRec | Recordings{% endblock %}
+{% block page_heading %}Recordings{% endblock %}
+{% block page_intro %}Browse local capture files under the recorder output directory.{% endblock %}
+
+{% block content %}
+<section class="grid cols-2 top-gap-sm">
+  <article class="card compact">
+    <div class="eyebrow">Storage Usage</div>
+    <h2>{{ storage.total_label }}</h2>
+    <p class="muted">{{ storage.count }} recording files in {{ recordings_path }}</p>
+  </article>
+  <article class="card compact">
+    <div class="eyebrow">Output Directory</div>
+    <h2 class="mono small-wrap">{{ recordings_path }}</h2>
+    <p class="muted">Files are saved locally by the recorder container.</p>
+  </article>
+</section>
+
+<section class="card top-gap">
+  <div class="section-head section-head-spaced">
+    <div>
+      <div class="eyebrow">Recorded Files</div>
+      <h3>Local capture archive</h3>
+    </div>
+    <div class="pill mono">{{ storage.count }} files</div>
+  </div>
+  {% if recordings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Filename</th>
+          <th>Modified</th>
+          <th>Size</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for recording in recordings %}
+        <tr>
+          <td>{{ recording.name }}</td>
+          <td class="mono">{{ recording.modified_at|datetime_label }}</td>
+          <td>{{ recording.size_bytes|bytes_label }}</td>
+          <td>
+            <div class="inline-actions table-actions">
+              <a class="text-button" href="{{ url_for('recordings_download', name=recording.name) }}">Download</a>
+              <button class="text-button" type="button" onclick="navigator.clipboard.writeText('{{ recording.path }}')">Copy path</button>
+              <form method="post" action="{{ url_for('recordings_delete', name=recording.name) }}" onsubmit="return confirm('Delete this recording?');"><button class="text-button danger" type="submit">Delete</button></form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No recordings found</h3>
+    <p>Recordings will appear here after a scheduled meeting finishes.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

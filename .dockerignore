@@ -1,0 +1,42 @@
+# Version control
+.git
+.gitignore
+
+# IDE / editor
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# CI/CD
+.github
+
+# Documentation
+*.md
+LICENSE
+
+# Example customization
+example/
+
+# Stitch design mockups
+stitch/
+
+# Local recordings (bind-mounted at runtime)
+recordings/
+
+# Python cache
+__pycache__
+*.pyc
+*.pyo
+.ruff_cache
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Agent / AI rules
+.opencode-rules
+.skills/
+AGENTS.md

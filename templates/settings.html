@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}ZoomRec | Settings{% endblock %}
+{% block page_heading %}Settings{% endblock %}
+{% block page_intro %}Runtime configuration pulled from environment variables and mounted paths.{% endblock %}
+
+{% block content %}
+<section class="grid cols-2 top-gap-sm">
+  <article class="card">
+    <div class="eyebrow">General</div>
+    <h3 class="section-title">Runtime basics</h3>
+    <dl class="kv-list">
+      <div><dt>Display Name</dt><dd>{{ settings.display_name or '-' }}</dd></div>
+      <div><dt>Time Zone</dt><dd>{{ settings.time_zone or '-' }}</dd></div>
+      <div><dt>Debug</dt><dd>{{ settings.debug }}</dd></div>
+      <div><dt>Display</dt><dd>{{ settings.display }}</dd></div>
+      <div><dt>VNC Port</dt><dd>{{ settings.vnc_port }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="card">
+    <div class="eyebrow">Security Note</div>
+    <h2>Local-first configuration</h2>
+    <p class="muted">Meeting IDs, passcodes, and Telegram values are read from local configuration and environment variables. Handle mounted files carefully.</p>
+  </article>
+</section>
+
+<section class="grid cols-2 top-gap">
+  <article class="card">
+    <div class="eyebrow">Telegram</div>
+    <h3 class="section-title">Notifications</h3>
+    <dl class="kv-list">
+      <div><dt>Bot Token</dt><dd>{{ 'Configured' if settings.telegram_bot_token else 'Not set' }}</dd></div>
+      <div><dt>Chat ID</dt><dd>{{ settings.telegram_chat_id or '-' }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="card">
+    <div class="eyebrow">Paths</div>
+    <h3 class="section-title">Mounted files and directories</h3>
+    <dl class="kv-list code-kv">
+      <div><dt>Meetings CSV</dt><dd>{{ settings.meetings_path }}</dd></div>
+      <div><dt>Meetings Writable</dt><dd>{{ 'Yes' if settings.meetings_writable else 'No' }}</dd></div>
+      <div><dt>Recordings</dt><dd>{{ settings.recordings_path }}</dd></div>
+      <div><dt>Audio</dt><dd>{{ settings.audio_path }}</dd></div>
+      <div><dt>Log File</dt><dd>{{ settings.log_path }}</dd></div>
+      <div><dt>CSV Present</dt><dd>{{ 'Yes' if csv_exists else 'No' }}</dd></div>
+    </dl>
+  </article>
+</section>
+{% endblock %}

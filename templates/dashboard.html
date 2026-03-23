@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}ZoomRec | Dashboard{% endblock %}
+{% block page_heading %}Operational Overview{% endblock %}
+{% block page_intro %}Live state, next recording, and the most recent recorder events.{% endblock %}
+
+{% block content %}
+<section class="grid cols-3">
+  <article class="card stat-card">
+    <div class="eyebrow">Current State</div>
+    <h2>{{ state_label }}</h2>
+    <p class="muted">{{ state.active_meeting or 'No meeting is active right now.' }}</p>
+    <div class="status-row top-gap">
+      <span class="status-chip status-{{ state.status }}">{{ state_label }}</span>
+      <span class="mono">{{ state.updated_at|datetime_label }}</span>
+    </div>
+  </article>
+
+  <article class="card stat-card">
+    <div class="eyebrow">Next Scheduled Recording</div>
+    {% if next_meeting %}
+      <h2>{{ next_meeting.description }}</h2>
+      <p class="muted">{{ next_meeting.weekday|title }} at {{ next_meeting.time }} for {{ next_meeting.duration }} minutes</p>
+      <div class="meta-grid top-gap">
+        <span class="pill">{{ next_meeting.join_type|upper }}</span>
+        <span class="mono">{{ next_meeting.next_run_at|datetime_label }}</span>
+      </div>
+    {% else %}
+      <h2>No upcoming meetings</h2>
+      <p class="muted">Add a CSV-backed schedule entry to start recording automatically.</p>
+    {% endif %}
+  </article>
+
+  <article class="card stat-card">
+    <div class="eyebrow">Recorder Health</div>
+    <h2>{% if state.scheduler_loaded %}Ready{% else %}Starting{% endif %}</h2>
+    <p class="muted">{{ storage.count }} recording files using {{ storage.total_label }}.</p>
+    <div class="health-list top-gap">
+      <span class="pill">CSV: {{ 'present' if meetings else 'missing' }}</span>
+      <span class="pill">Scheduler: {{ 'loaded' if state.scheduler_loaded else 'idle' }}</span>
+      <span class="pill">Logs: {{ 'live' if logs else 'empty' }}</span>
+    </div>
+  </article>
+</section>
+
+<section class="grid cols-2 top-gap-lg">
+  <article class="card">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Recent Activity</div>
+        <h3>Recorder Events</h3>
+      </div>
+      <a class="button secondary" href="{{ url_for('logs') }}">View logs</a>
+    </div>
+    <div class="activity-list">
+      {% for entry in logs %}
+      <div class="activity-item">
+        <span class="status-dot {{ entry.level|lower }}"></span>
+        <div>
+          <strong>{{ entry.message }}</strong>
+          <div class="muted small mono">{{ entry.timestamp or 'live' }} {{ entry.level }}</div>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted">No recorder log lines have been captured yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Quick Actions</div>
+        <h3>Common Tasks</h3>
+      </div>
+    </div>
+    <div class="action-grid">
+      <a class="button {% if meetings_status.read_only %}disabled-link{% endif %}" {% if not meetings_status.read_only %}href="{{ url_for('meetings_new') }}"{% endif %}>Add meeting</a>
+      <a class="button secondary" href="{{ url_for('meetings') }}">Manage schedule</a>
+      <a class="button secondary" href="{{ url_for('recordings') }}">Open recordings</a>
+      <a class="button secondary" href="{{ url_for('settings') }}">View settings</a>
+    </div>
+    {% if meetings_status.read_only %}
+    <div class="callout error top-gap">
+      <strong>Schedule editing is disabled</strong>
+      <p>`meetings.csv` is mounted read-only, so the UI stays in monitor mode.</p>
+    </div>
+    {% endif %}
+    {% if state.last_error %}
+    <div class="callout error top-gap">
+      <strong>Last error</strong>
+      <p>{{ state.last_error }}</p>
+    </div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

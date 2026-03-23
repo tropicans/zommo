@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}ZoomRec | Logs{% endblock %}
+{% block page_heading %}Logs & Activity{% endblock %}
+{% block page_intro %}Recent recorder output from the container log file.{% endblock %}
+
+{% block content %}
+<section class="card top-gap-sm">
+  <form class="filters" method="get">
+    <div class="filters-main">
+      <select name="level">
+        {% for level in ['ALL', 'INFO', 'ERROR'] %}
+        <option value="{{ level }}" {% if selected_level == level %}selected{% endif %}>{{ level }}</option>
+        {% endfor %}
+      </select>
+      <input name="q" placeholder="Search log lines" type="text" value="{{ query }}">
+    </div>
+    <div class="filters-actions">
+      <button class="button secondary" type="submit">Filter</button>
+      <a class="button secondary" href="{{ url_for('logs') }}">Clear</a>
+    </div>
+  </form>
+  <div class="path-note mono top-gap-sm">Source: {{ log_path }}</div>
+</section>
+
+<section class="card terminal top-gap">
+  <div class="section-head section-head-spaced terminal-head">
+    <div>
+      <div class="eyebrow">Recent Output</div>
+      <h3>Recorder stream</h3>
+    </div>
+    <div class="pill mono">Last 200 lines</div>
+  </div>
+  {% if entries %}
+  <div class="log-list">
+    {% for entry in entries %}
+    <div class="log-row level-{{ entry.level|lower }}">
+      <span class="mono dim">{{ entry.timestamp or 'live' }}</span>
+      <span class="log-level">{{ entry.level }}</span>
+      <span>{{ entry.message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state compact-empty">
+    <h3>No log lines matched</h3>
+    <p>Recorder output will appear here after the runtime starts writing to the local log file.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

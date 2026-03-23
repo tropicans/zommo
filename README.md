@@ -70,6 +70,8 @@ So you can choose and use one of them:
 - Container stops when Python script is terminated
 - Zoomrec uses a CSV file with entries of Zoom meetings to record them
     - The csv can be passed as seen below (mount as volume or add to docker image)
+- Zoomrec also exposes a web UI on port **8080** for schedule management, logs, recordings, and runtime status
+- If you want to edit schedules from the web UI, mount **meetings.csv** writable instead of read-only
 - To "say" something after joining a meeting:
     - ***paplay*** (*pulseaudio-utils*) is used to play a sound to a specified microphone output, which is mapped to a
       microphone input at startup.
@@ -103,6 +105,20 @@ Hostname | Port | Password
 -------- | -------- | --------
 localhost   | 5901   | zoomrec
 
+### Web UI
+
+The web UI is available at `http://localhost:8080` by default.
+
+- Dashboard for runtime state and next meeting
+- Meetings page for editing `meetings.csv`
+- Recordings browser for files in `/home/zoomrec/recordings`
+- Logs view backed by `/home/zoomrec/logs/zoomrec.log`
+
+Optional HTTP basic auth can be enabled with:
+
+- `ZOOMREC_UI_USERNAME`
+- `ZOOMREC_UI_PASSWORD`
+
 ### Telegram
 Zoomrec can notify you via Telegram about starting and ending a recording or if joining a meeting failed. All you need is a bot token and a chat id of a Telegram channel.
 
@@ -133,8 +149,9 @@ docker run -d --restart unless-stopped \
   -e TZ=Europe/Berlin \
   -v $(pwd)/recordings:/home/zoomrec/recordings \
   -v $(pwd)/example/audio:/home/zoomrec/audio \
-  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv:ro \
+  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv \
   -p 5901:5901 \
+  -p 8080:8080 \
   --security-opt seccomp:unconfined \
 kastldratza/zoomrec:latest
 ```
@@ -150,8 +167,9 @@ docker run -d --restart unless-stopped \
   -e DEBUG=True \
   -v $(pwd)/recordings:/home/zoomrec/recordings \
   -v $(pwd)/example/audio:/home/zoomrec/audio \
-  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv:ro \
+  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv \
   -p 5901:5901 \
+  -p 8080:8080 \
   --security-opt seccomp:unconfined \
 kastldratza/zoomrec:latest
 ```
@@ -162,8 +180,9 @@ docker run -d --restart unless-stopped \
   -e TELEGRAM_CHAT_ID="-100_YOUR_CHAT_ID" \
   -v $(pwd)/recordings:/home/zoomrec/recordings \
   -v $(pwd)/example/audio:/home/zoomrec/audio \
-  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv:ro \
+  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv \
   -p 5901:5901 \
+  -p 8080:8080 \
   --security-opt seccomp:unconfined \
 kastldratza/zoomrec:latest
 ```
@@ -173,10 +192,26 @@ docker run -d --restart unless-stopped \
   -e DISPLAY_NAME="zoomrec" \
   -v $(pwd)/recordings:/home/zoomrec/recordings \
   -v $(pwd)/example/audio:/home/zoomrec/audio \
-  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv:ro \
+  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv \
   -p 5901:5901 \
+  -p 8080:8080 \
   --security-opt seccomp:unconfined \
 kastldratza/zoomrec:latest
+```
+
+#### Protect the web UI with basic auth
+
+```
+docker run -d --restart unless-stopped \
+  -e ZOOMREC_UI_USERNAME="admin" \
+  -e ZOOMREC_UI_PASSWORD="change-me" \
+  -v $(pwd)/recordings:/home/zoomrec/recordings \
+  -v $(pwd)/example/audio:/home/zoomrec/audio \
+  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv \
+  -p 5901:5901 \
+  -p 8080:8080 \
+  --security-opt seccomp:unconfined \
+  kastldratza/zoomrec:latest
 ```
 ### Windows / _cmd_
 
@@ -184,8 +219,9 @@ kastldratza/zoomrec:latest
 docker run -d --restart unless-stopped \
   -v %cd%\recordings:/home/zoomrec/recordings \
   -v %cd%\example\audio:/home/zoomrec/audio \
-  -v %cd%\example\meetings.csv:/home/zoomrec/meetings.csv:ro \
+  -v %cd%\example\meetings.csv:/home/zoomrec/meetings.csv \
   -p 5901:5901 \
+  -p 8080:8080 \
   --security-opt seccomp:unconfined \
 kastldratza/zoomrec:latest
 ```
@@ -196,8 +232,9 @@ kastldratza/zoomrec:latest
 docker run -d --restart unless-stopped `
   -v ${PWD}/recordings:/home/zoomrec/recordings `
   -v ${PWD}/example/audio:/home/zoomrec/audio `
-  -v ${PWD}/example/meetings.csv:/home/zoomrec/meetings.csv:ro `
+  -v ${PWD}/example/meetings.csv:/home/zoomrec/meetings.csv `
   -p 5901:5901 `
+  -p 8080:8080 `
   --security-opt seccomp:unconfined `
 kastldratza/zoomrec:latest
 ```
@@ -208,8 +245,9 @@ kastldratza/zoomrec:latest
 docker run -d --restart unless-stopped \
   -v $(pwd)/recordings:/home/zoomrec/recordings \
   -v $(pwd)/example/audio:/home/zoomrec/audio \
-  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv:ro \
+  -v $(pwd)/example/meetings.csv:/home/zoomrec/meetings.csv \
   -p 5901:5901 \
+  -p 8080:8080 \
   --security-opt seccomp:unconfined \
 kastldratza/zoomrec:latest
 ```

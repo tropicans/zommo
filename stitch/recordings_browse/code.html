@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ZoomRec - Recordings</title>
+<!-- Tailwind CSS CDN with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts for a clean UI -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<style data-purpose="global-styles">
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+<!-- BEGIN: MainContainer -->
+<div class="max-w-6xl mx-auto px-4 py-8">
+<!-- BEGIN: HeaderSection -->
+<header class="mb-8" data-purpose="page-header">
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div>
+<h1 class="text-2xl font-bold text-slate-900">Recordings</h1>
+<p class="text-sm text-slate-500">Manage and download your recent captures.</p>
+</div>
+<!-- BEGIN: StorageUsageBar -->
+<div class="w-full md:w-72 bg-white p-4 rounded-lg border border-slate-200 shadow-sm" data-purpose="storage-card">
+<div class="flex justify-between items-center mb-2">
+<span class="text-xs font-semibold text-slate-700">Storage Usage</span>
+<span class="text-xs text-slate-500">14.2 GB of 20 GB</span>
+</div>
+<div class="w-full bg-slate-100 rounded-full h-2">
+<!-- Representing 71% usage -->
+<div class="bg-blue-600 h-2 rounded-full" style="width: 71%"></div>
+</div>
+</div>
+<!-- END: StorageUsageBar -->
+</div>
+</header>
+<!-- END: HeaderSection -->
+<!-- BEGIN: MainContent -->
+<main class="space-y-6">
+<!-- BEGIN: FileListSection -->
+<section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" data-purpose="recordings-list">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse" id="recordings-table">
+<thead>
+<tr class="bg-slate-50 border-bottom border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+<th class="px-6 py-4">Filename</th>
+<th class="px-6 py-4">Date</th>
+<th class="px-6 py-4">Size</th>
+<th class="px-6 py-4">Duration</th>
+<th class="px-6 py-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100">
+<!-- File Entry 1 -->
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-blue-50 text-blue-600 rounded">
+<!-- SVG Icon: File Video -->
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-medium text-slate-700">Client_Meeting_Oct24.mp4</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm text-slate-600 italic">Oct 24, 2023</td>
+<td class="px-6 py-4 text-sm text-slate-600">452 MB</td>
+<td class="px-6 py-4 text-sm text-slate-600">58:12</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors" data-purpose="action-download" title="Download">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<button class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors" data-purpose="action-copy" title="Copy Path">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<button class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" data-purpose="action-delete" title="Delete">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</td>
+</tr>
+<!-- File Entry 2 -->
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-blue-50 text-blue-600 rounded">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-medium text-slate-700">Workshop_Recording_Final.mp4</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm text-slate-600">Oct 21, 2023</td>
+<td class="px-6 py-4 text-sm text-slate-600">1.2 GB</td>
+<td class="px-6 py-4 text-sm text-slate-600">02:30:15</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors" title="Download">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<button class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors" title="Copy Path">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<button class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Delete">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- END: FileListSection -->
+<!-- BEGIN: EmptyStateSection -->
+<section class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl py-12 px-4 flex flex-col items-center justify-center text-center" data-purpose="empty-state">
+<div class="bg-white p-4 rounded-full shadow-sm mb-4">
+<svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<h3 class="text-lg font-semibold text-slate-700">No recordings found for "Archive"</h3>
+<p class="text-slate-500 max-w-xs mx-auto mt-2">We couldn't find any recordings matching your current filter. Try adjusting your search or filters.</p>
+<button class="mt-6 px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-md hover:bg-slate-100 transition-colors text-sm font-medium">
+          Clear all filters
+        </button>
+</section>
+<!-- END: EmptyStateSection -->
+</main>
+<!-- END: MainContent -->
+</div>
+<!-- END: MainContainer -->
+<script data-purpose="ui-interactions">
+    // Placeholder for interactivity logic (e.g., toast notifications on copy/delete)
+    document.querySelectorAll('[data-purpose="action-copy"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        console.log('Path copied to clipboard');
+        // Logic to copy path would go here
+      });
+    });
+  </script>
+</body></html>

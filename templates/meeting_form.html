@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}ZoomRec | {{ 'Add Meeting' if form_mode == 'new' else 'Edit Meeting' }}{% endblock %}
+{% block page_heading %}{{ 'Add Meeting' if form_mode == 'new' else 'Edit Meeting' }}{% endblock %}
+{% block page_intro %}Create a recorder entry that matches the existing `meetings.csv` format.{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+  {% if meetings_status.read_only %}
+  <div class="callout error top-gap-sm">
+    <strong>Saving is disabled</strong>
+    <p>`{{ meetings_status.path }}` is mounted read-only. Remount it writable to create or edit meetings from the UI.</p>
+  </div>
+  {% endif %}
+  <div class="callout top-gap-sm">
+    <strong>CSV-compatible form</strong>
+    <p>Each entry maps directly to `weekday;time;duration;id;password;description;record`.</p>
+  </div>
+  <form class="stack top-gap" method="post">
+    <div class="form-grid">
+      <label>
+        <span>Weekday</span>
+        <select name="weekday">
+          {% for weekday in weekdays %}
+          <option value="{{ weekday }}" {% if meeting.weekday == weekday %}selected{% endif %}>{{ weekday|title }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.weekday %}<small class="field-error">{{ errors.weekday }}</small>{% endif %}
+      </label>
+
+      <label>
+        <span>Time</span>
+        <input name="time" type="time" value="{{ meeting.time }}">
+        {% if errors.time %}<small class="field-error">{{ errors.time }}</small>{% endif %}
+      </label>
+    </div>
+
+    <label>
+      <span>Duration (minutes)</span>
+      <input name="duration" type="number" min="1" value="{{ meeting.duration }}">
+      {% if errors.duration %}<small class="field-error">{{ errors.duration }}</small>{% endif %}
+    </label>
+
+    <label>
+      <span>Meeting ID or Zoom URL</span>
+      <input name="id" type="text" value="{{ meeting.id }}" placeholder="123456789 or https://zoom.us/j/...">
+      {% if errors.id %}<small class="field-error">{{ errors.id }}</small>{% endif %}
+    </label>
+
+    <label>
+      <span>Password</span>
+      <input name="password" type="text" value="{{ meeting.password }}" placeholder="Optional passcode">
+    </label>
+
+    <label>
+      <span>Description</span>
+      <input name="description" type="text" value="{{ meeting.description }}" placeholder="Used in recording filenames">
+      {% if errors.description %}<small class="field-error">{{ errors.description }}</small>{% endif %}
+    </label>
+
+    <label class="toggle-row">
+      <span>
+        <strong>Automatic recording enabled</strong>
+        <small>Only entries with `record=true` are scheduled automatically.</small>
+      </span>
+      <input name="record" type="checkbox" value="true" {% if meeting.record == 'true' %}checked{% endif %}>
+    </label>
+
+    <div class="code-preview">
+      <div class="eyebrow">CSV preview</div>
+      <code>{{ meeting.weekday }};{{ meeting.time or '09:00' }};{{ meeting.duration or '60' }};{{ meeting.id or '123456789' }};{{ meeting.password }};{{ meeting.description or 'Meeting_Name' }};{{ 'true' if meeting.record == 'true' else 'false' }}</code>
+    </div>
+
+    <div class="inline-actions push-right">
+      <a class="button secondary" href="{{ url_for('meetings') }}">Cancel</a>
+      <button class="button" type="submit" {% if meetings_status.read_only %}disabled{% endif %}>{{ 'Add meeting' if form_mode == 'new' else 'Save changes' }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

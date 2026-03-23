@@ -1,8 +1,8 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 
 cleanup () {
-    kill -s SIGTERM $!
+    kill -s SIGTERM $! 2>/dev/null || true
     exit 0
 }
 trap cleanup SIGINT SIGTERM
@@ -32,7 +32,7 @@ echo -e "\nConnect to $VNC_IP:$VNC_PORT"
 "$START_DIR"/xfce.sh &> "$START_DIR"/xfce.log
 
 # Cleanup to ensure pulseaudio is stateless
-rm -rf /var/run/pulse /var/lib/pulse /home/zoomrec/.config/pulse
+rm -rf /var/run/pulse /var/lib/pulse "$HOME/.config/pulse"
 
 # Start audio
 pulseaudio -D --exit-idle-time=-1 --log-level=error
@@ -54,11 +54,9 @@ pactl set-source-volume 3 60%
 echo -e "\nStart script.."
 sleep 5
 
-# Start python script in separated terminal
-if [[ "$DEBUG" == "True" ]]; then
-  # Wait if something failed
-  xfce4-terminal -H --geometry 85x7+0 --title=zoomrec --hide-toolbar --hide-menubar --hide-scrollbar --hide-borders --zoom=-3 -e "python3 -u ${HOME}/zoomrec.py"
-else
-  # Exit container if something failed
-  xfce4-terminal --geometry 85x7+0 --title=zoomrec --hide-toolbar --hide-menubar --hide-scrollbar --hide-borders --zoom=-3 -e "python3 -u ${HOME}/zoomrec.py"
-fi
+# Start python script in the main container process so logs are visible via
+# docker logs. Run the recorder in the background and keep the web UI in the
+# foreground for monitoring and schedule management.
+mkdir -p "${HOME}/logs"
+python3 -u "${HOME}/zoomrec.py" 2>&1 | tee -a "${HOME}/logs/zoomrec.log" &
+exec waitress-serve --host=0.0.0.0 --port="${ZOOMREC_UI_PORT:-8080}" ui_app:app

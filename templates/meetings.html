@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}ZoomRec | Meetings{% endblock %}
+{% block page_heading %}Meeting Schedule{% endblock %}
+{% block page_intro %}Edit CSV-backed schedule entries and queue an immediate run when needed.{% endblock %}
+
+{% block content %}
+{% if meetings_status.read_only %}
+<section class="callout error top-gap-sm">
+  <strong>`meetings.csv` is read-only</strong>
+  <p>The schedule can be viewed, but changes will not save until `{{ meetings_status.path }}` is mounted writable.</p>
+</section>
+{% endif %}
+
+<section class="card top-gap-sm">
+  <form class="filters" method="get">
+    <div class="filters-main">
+      <input name="q" placeholder="Search by description or meeting target" type="text" value="{{ filters.q }}">
+      <select name="weekday">
+        <option value="all">All weekdays</option>
+        {% for weekday in weekdays %}
+        <option value="{{ weekday }}" {% if filters.weekday == weekday %}selected{% endif %}>{{ weekday|title }}</option>
+        {% endfor %}
+      </select>
+      <select name="enabled">
+        <option value="all" {% if filters.enabled == 'all' %}selected{% endif %}>All states</option>
+        <option value="enabled" {% if filters.enabled == 'enabled' %}selected{% endif %}>Enabled</option>
+        <option value="disabled" {% if filters.enabled == 'disabled' %}selected{% endif %}>Disabled</option>
+      </select>
+    </div>
+    <div class="filters-actions">
+      <button class="button secondary" type="submit">Filter</button>
+      <a class="button secondary" href="{{ url_for('meetings') }}">Clear</a>
+      <a class="button {% if meetings_status.read_only %}disabled-link{% endif %}" {% if not meetings_status.read_only %}href="{{ url_for('meetings_new') }}"{% endif %}>Add meeting</a>
+    </div>
+  </form>
+</section>
+
+<section class="card top-gap">
+  {% if meetings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Enabled</th>
+          <th>Weekday</th>
+          <th>Time</th>
+          <th>Duration</th>
+          <th>Join</th>
+          <th>Description</th>
+          <th>Password</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for meeting in meetings %}
+        <tr>
+          <td><span class="status-chip status-{{ 'recording' if meeting.record == 'true' else 'ended' }}">{{ 'Enabled' if meeting.record == 'true' else 'Disabled' }}</span></td>
+          <td>{{ meeting.weekday|title }}</td>
+          <td class="mono">{{ meeting.time }}</td>
+          <td>{{ meeting.duration }} min</td>
+          <td><span class="pill">{{ meeting.join_type|upper }}</span></td>
+          <td>{{ meeting.description }}</td>
+          <td>{{ 'Set' if meeting.password else 'None' }}</td>
+          <td>
+            <div class="inline-actions table-actions">
+              <form method="post" action="{{ url_for('meetings_toggle', index=meeting.index) }}"><button class="text-button" type="submit" {% if meetings_status.read_only %}disabled{% endif %}>{{ 'Disable' if meeting.record == 'true' else 'Enable' }}</button></form>
+              <form method="post" action="{{ url_for('meetings_run', index=meeting.index) }}"><button class="text-button" type="submit">Run now</button></form>
+              <a class="text-button {% if meetings_status.read_only %}disabled-link{% endif %}" {% if not meetings_status.read_only %}href="{{ url_for('meetings_edit', index=meeting.index) }}"{% endif %}>Edit</a>
+              <form method="post" action="{{ url_for('meetings_delete', index=meeting.index) }}" onsubmit="return confirm('Delete this meeting?');"><button class="text-button danger" type="submit" {% if meetings_status.read_only %}disabled{% endif %}>Delete</button></form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No meetings scheduled</h3>
+    <p>Only meetings with recording enabled are automatically queued by the recorder.</p>
+    <a class="button {% if meetings_status.read_only %}disabled-link{% endif %}" {% if not meetings_status.read_only %}href="{{ url_for('meetings_new') }}"{% endif %}>Add your first meeting</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

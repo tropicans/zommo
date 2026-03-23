@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ZoomRec{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark">Z</span>
+        <span>
+          <strong>ZoomRec</strong>
+          <small>Self-hosted recorder</small>
+        </span>
+      </a>
+
+      <nav class="nav">
+        <a class="{% if page_name == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a class="{% if page_name == 'meetings' %}active{% endif %}" href="{{ url_for('meetings') }}">Meetings</a>
+        <a class="{% if page_name == 'recordings' %}active{% endif %}" href="{{ url_for('recordings') }}">Recordings</a>
+        <a class="{% if page_name == 'logs' %}active{% endif %}" href="{{ url_for('logs') }}">Logs</a>
+        <a class="{% if page_name == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}">Settings</a>
+      </nav>
+
+      <div class="sidebar-foot card compact">
+        <div class="eyebrow">Current State</div>
+        <div class="status-row">
+          <span class="status-chip status-{{ state.status }}">{{ state_label }}</span>
+          <span class="mono">{{ meetings_count }} scheduled</span>
+        </div>
+        {% if state.active_meeting %}
+        <p class="muted small">{{ state.active_meeting }}</p>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>{% block page_heading %}ZoomRec{% endblock %}</h1>
+          <p class="muted">{% block page_intro %}Monitor and control the recorder runtime.{% endblock %}</p>
+        </div>
+        <div class="topbar-meta">
+          {% if next_meeting %}
+          <div class="pill">Next: {{ next_meeting.description }} at {{ next_meeting.next_run_at|datetime_label }}</div>
+          {% else %}
+          <div class="pill">No scheduled recordings</div>
+          {% endif %}
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="flash-stack">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

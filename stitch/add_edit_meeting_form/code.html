@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ZoomRec - Meeting Management</title>
+<!-- BEGIN: External Scripts -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- END: External Scripts -->
+<!-- BEGIN: Custom Configurations -->
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- END: Custom Configurations -->
+<style data-purpose="layout-animations">
+    /* Simple slide-over animation simulation */
+    .slide-over-enter {
+      animation: slideIn 0.3s ease-out forwards;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .overlay-fade {
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 overflow-hidden">
+<!-- BEGIN: Background Content (Meetings List) -->
+<main class="h-screen w-full p-8" data-purpose="meetings-list-background">
+<header class="mb-8 flex justify-between items-center">
+<h1 class="text-2xl font-bold text-gray-800">ZoomRec Meetings</h1>
+<button class="bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 transition shadow-sm">
+        + New Meeting
+      </button>
+</header>
+<div class="grid grid-cols-1 gap-4 opacity-40 select-none pointer-events-none">
+<!-- Mock background items to simulate depth -->
+<div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+<div>
+<div class="font-semibold">Weekly Sync</div>
+<div class="text-sm text-gray-500">Monday • 10:00 AM</div>
+</div>
+<div class="text-brand-600 font-medium">Recorded</div>
+</div>
+<div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+<div>
+<div class="font-semibold">Client Onboarding</div>
+<div class="text-sm text-gray-500">Wednesday • 02:30 PM</div>
+</div>
+<div class="text-gray-400 font-medium">Manual</div>
+</div>
+</div>
+</main>
+<!-- END: Background Content -->
+<!-- BEGIN: Slide-over Component -->
+<div aria-labelledby="slide-over-title" aria-modal="true" class="fixed inset-0 z-50 overflow-hidden" role="dialog">
+<div class="absolute inset-0 overflow-hidden">
+<!-- Overlay -->
+<div aria-hidden="true" class="absolute inset-0 overlay-fade transition-opacity"></div>
+<div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+<!-- Slide-over panel -->
+<div class="pointer-events-auto w-screen max-w-md slide-over-enter">
+<div class="flex h-full flex-col overflow-y-scroll bg-white shadow-2xl">
+<!-- BEGIN: Panel Header -->
+<div class="px-6 py-6 bg-brand-50 border-b border-brand-100">
+<div class="flex items-start justify-between">
+<h2 class="text-lg font-semibold text-gray-900" id="slide-over-title">Add New Meeting</h2>
+<div class="ml-3 flex h-7 items-center">
+<button class="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500" data-purpose="close-button" type="button">
+<span class="sr-only">Close panel</span>
+<svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</div>
+<p class="mt-1 text-sm text-brand-700">
+                Schedule your automated Zoom recording sessions.
+              </p>
+</div>
+<!-- END: Panel Header -->
+<!-- BEGIN: Form Content -->
+<form action="#" class="flex-1 px-6 py-6 space-y-6" method="POST">
+<!-- Helper Text for CSV -->
+<div class="bg-blue-50 p-3 rounded-lg border border-blue-100" data-purpose="csv-hint">
+<div class="flex">
+<svg class="h-5 w-5 text-blue-400 mr-2" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" fill-rule="evenodd"></path>
+</svg>
+<p class="text-xs text-blue-700 leading-snug">
+                    Fields are optimized for CSV exports. Ensure "Meeting ID" format is correct to allow bulk processing.
+                  </p>
+</div>
+</div>
+<!-- Weekday & Time Row -->
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-1">
+<label class="block text-sm font-medium text-gray-700" for="weekday">Weekday</label>
+<select class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 sm:text-sm" id="weekday" name="weekday">
+<option>Monday</option>
+<option>Tuesday</option>
+<option>Wednesday</option>
+<option>Thursday</option>
+<option>Friday</option>
+<option>Saturday</option>
+<option>Sunday</option>
+</select>
+</div>
+<div class="space-y-1">
+<label class="block text-sm font-medium text-gray-700" for="time">Time</label>
+<input class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 sm:text-sm" id="time" name="time" type="time"/>
+</div>
+</div>
+<!-- Duration Input -->
+<div class="space-y-1">
+<label class="block text-sm font-medium text-gray-700" for="duration">Duration (minutes)</label>
+<div class="relative rounded-md shadow-sm">
+<input class="block w-full rounded-md border-gray-300 pr-12 focus:border-brand-500 focus:ring-brand-500 sm:text-sm" id="duration" name="duration" placeholder="60" type="number"/>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+<span class="text-gray-500 sm:text-sm">min</span>
+</div>
+</div>
+</div>
+<!-- Meeting ID/URL (Required Validation State) -->
+<div class="space-y-1">
+<label class="block text-sm font-medium text-red-700" for="meeting_id">Meeting ID or URL</label>
+<input aria-describedby="meeting-id-error" aria-invalid="true" class="block w-full rounded-md border-red-300 pr-10 text-red-900 placeholder-red-300 focus:border-red-500 focus:outline-none focus:ring-red-500 sm:text-sm" id="meeting_id" name="meeting_id" placeholder="https://zoom.us/j/..." type="text"/>
+<p class="mt-2 text-sm text-red-600" id="meeting-id-error">Meeting ID is required for recording.</p>
+</div>
+<!-- Password Field -->
+<div class="space-y-1">
+<label class="block text-sm font-medium text-gray-700" for="password">Password (optional)</label>
+<input class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 sm:text-sm" id="password" name="password" placeholder="••••••••" type="password"/>
+</div>
+<!-- Description -->
+<div class="space-y-1">
+<label class="block text-sm font-medium text-gray-700" for="description">Description</label>
+<textarea class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 sm:text-sm" id="description" name="description" placeholder="Internal notes..." rows="3"></textarea>
+</div>
+<!-- Record Enabled Toggle -->
+<div class="flex items-center justify-between py-2">
+<span class="flex flex-grow flex-col">
+<span class="text-sm font-medium text-gray-900">Record Enabled</span>
+<span class="text-xs text-gray-500">Automatically start recording when meeting begins.</span>
+</span>
+<button aria-checked="true" class="bg-brand-600 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2" data-purpose="toggle-switch" role="switch" type="button">
+<span aria-hidden="true" class="translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+</button>
+</div>
+</form>
+<!-- END: Form Content -->
+<!-- BEGIN: Panel Footer -->
+<div class="flex flex-shrink-0 justify-end px-6 py-4 border-t border-gray-200 gap-3 bg-gray-50">
+<button class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-brand-500" type="button">
+                Cancel
+              </button>
+<button class="inline-flex justify-center rounded-md border border-transparent bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500" type="submit">
+                Save Meeting
+              </button>
+</div>
+<!-- END: Panel Footer -->
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- END: Slide-over Component -->
+</body></html>

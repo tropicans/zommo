@@ -1,4 +1,4 @@
-FROM ubuntu:20.04
+FROM ubuntu:22.04
 
 ENV HOME=/home/zoomrec \
     TZ=Europe/Berlin \
@@ -11,22 +11,20 @@ ENV HOME=/home/zoomrec \
     VNC_PORT=5901 \
     DISPLAY=:1
 
+# TigerVNC version -- pass --build-arg TIGERVNC_SHA256=<hash> to verify
+ARG TIGERVNC_VERSION=1.16.0
+ARG TIGERVNC_SHA256=""
+
 # Add user
 RUN useradd -ms /bin/bash zoomrec -d ${HOME}
 WORKDIR ${HOME}
 
-ADD res/requirements.txt ${HOME}/res/requirements.txt
+COPY res/requirements.txt ${HOME}/res/requirements.txt
 
-# Install some tools
+# Install system packages, TigerVNC, Xfce, Zoom, FFmpeg, Python
 RUN apt-get update && \
     apt-get install --no-install-recommends -y \
-        apt \
-        apt-utils \
         ca-certificates \
-        publicsuffix \
-        libapt-pkg6.0 \
-        libpsl5 \
-        libssl1.1 \
         libnss3 \
         openssl \
         wget \
@@ -35,11 +33,15 @@ RUN apt-get update && \
         tzdata && \
 # Generate locales for en_US.UTF-8
     locale-gen en_US.UTF-8 && \
-# Install tigervnc
-    wget -q -O tigervnc-1.10.0.x86_64.tar.gz https://sourceforge.net/projects/tigervnc/files/stable/1.10.0/tigervnc-1.10.0.x86_64.tar.gz && \
-    tar xz -f tigervnc-1.10.0.x86_64.tar.gz --strip 1 -C / && \
-    rm -rf tigervnc-1.10.0.x86_64.tar.gz && \
-# Install xfce ui
+# Install TigerVNC
+    wget -q -O tigervnc.tar.gz \
+        "https://sourceforge.net/projects/tigervnc/files/stable/${TIGERVNC_VERSION}/tigervnc-${TIGERVNC_VERSION}.x86_64.tar.gz" && \
+    if [ -n "$TIGERVNC_SHA256" ]; then \
+        echo "$TIGERVNC_SHA256  tigervnc.tar.gz" | sha256sum -c -; \
+    fi && \
+    tar xz -f tigervnc.tar.gz --strip 1 -C / && \
+    rm -f tigervnc.tar.gz && \
+# Install Xfce UI
     apt-get install --no-install-recommends -y \
         supervisor \
         xfce4 \
@@ -47,7 +49,7 @@ RUN apt-get update && \
         xfce4-pulseaudio-plugin \
         xfce4-terminal \
         xubuntu-icon-theme && \
-# Install pulseaudio
+# Install PulseAudio
     apt-get install --no-install-recommends -y \
         pulseaudio \
         pavucontrol && \
@@ -71,8 +73,8 @@ RUN apt-get update && \
         libxcb-randr0 \
         libxcb-image0 \
         libfontconfig1 \
-        libgl1-mesa-glx \
-        libegl1-mesa \
+        libgl1 \
+        libegl1 \
         libxi6 \
         libsm6 \
         libxrender1 \
@@ -82,16 +84,16 @@ RUN apt-get update && \
         libsqlite3-0 \
         libxcb-keysyms1 \
         libxcb-xtest0 && \
-# Install Zoom
-    wget -q -O zoom_amd64.deb https://cdn.zoom.us/prod/5.13.4.711/zoom_amd64.deb && \
+# Install Zoom (uses /latest/ URL; Zoom deprecates old versions quickly)
+    wget -q -O zoom_amd64.deb https://zoom.us/client/latest/zoom_amd64.deb && \
     dpkg -i zoom_amd64.deb && \
     apt-get -f install -y && \
-    rm -rf zoom_amd64.deb && \
+    rm -f zoom_amd64.deb && \
 # Install FFmpeg
     apt-get install --no-install-recommends -y \
         ffmpeg \
         libavcodec-extra && \
-# Install Python dependencies for script
+# Install Python dependencies
     apt-get install --no-install-recommends -y \
         python3 \
         python3-pip \
@@ -100,7 +102,7 @@ RUN apt-get update && \
         python3-setuptools \
         scrot && \
     pip3 install --upgrade --no-cache-dir -r ${HOME}/res/requirements.txt && \
-# Install VLC - optional
+# Install VLC (optional)
     apt-get install --no-install-recommends -y vlc && \
 # Clean up
     apt-get autoremove --purge -y && \
@@ -108,31 +110,40 @@ RUN apt-get update && \
     apt-get clean -y && \
     rm -rf /var/lib/apt/lists/*
 
-# Allow access to pulseaudio
+# Allow access to PulseAudio
 RUN adduser zoomrec pulse-access
 
 USER zoomrec
 
 # Add home resources
-ADD res/home/ ${HOME}/
+COPY res/home/ ${HOME}/
 
-# Add startup
-ADD res/entrypoint.sh ${START_DIR}/entrypoint.sh
-ADD res/xfce.sh ${START_DIR}/xfce.sh
+# Add startup scripts
+COPY res/entrypoint.sh ${START_DIR}/entrypoint.sh
+COPY res/xfce.sh ${START_DIR}/xfce.sh
 
-# Add python script with resources
-ADD zoomrec.py ${HOME}/
-ADD res/img ${HOME}/img
+# Add application files
+COPY zoomrec.py ${HOME}/
+COPY ui_app.py ${HOME}/
+COPY ui_backend.py ${HOME}/
+COPY templates ${HOME}/templates
+COPY static ${HOME}/static
+COPY res/img ${HOME}/img
 
 # Set permissions
 USER 0
 RUN sed -i 's/\r$//' ${START_DIR}/entrypoint.sh ${START_DIR}/xfce.sh && \
     chmod a+x ${START_DIR}/entrypoint.sh && \
-    chmod -R a+rw ${START_DIR} && \
+    chmod -R u+rw ${START_DIR} && \
     chown -R zoomrec:zoomrec ${HOME} && \
     find ${HOME}/ -name '*.sh' -exec chmod -v a+x {} + && \
     find ${HOME}/ -name '*.desktop' -exec chmod -v a+x {} +
 
 EXPOSE ${VNC_PORT}
+EXPOSE 8080
+
+HEALTHCHECK --interval=60s --timeout=5s --start-period=30s --retries=3 \
+    CMD wget -q --spider http://localhost:${ZOOMREC_UI_PORT:-8080}/ || exit 1
+
 USER zoomrec
-CMD ${START_DIR}/entrypoint.sh
+CMD ["/start/entrypoint.sh"]
