@@ -1,6 +1,6 @@
 pyautogui==0.9.54
 schedule==1.2.2
-psutil==6.1.1
+psutil==7.2.2
 opencv-python==4.10.0.84
 pillow==11.1.0
 requests==2.32.3
